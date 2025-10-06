@@ -1,0 +1,52 @@
+{
+  "books": [
+    {
+      "id": "1",
+      "title": "The Mountain Is You",
+      "category": "Self developement",
+      "imageUrl": "https://fluxboutique.co.nz/cdn/shop/files/IMG_5151_1600x.jpg?v=1751517346",
+      "description": "The perfect way to start any day. There's something magical about that first sip of perfectly brewed coffee.",
+      "author": "Alex",
+    "rating": 5,
+    "likes": 1,
+    "dislikes": 0
+
+    },
+    {
+      "id": "2",
+      "title": "Sunset Watching",
+      "category": "Nature",
+      "description": "Every sunset is unique and beautiful. It's a daily reminder of nature's incredible artistry.",
+      "author": "Sam",
+"imageUrl": "https://covers.openlibrary.org/b/id/7206018-L.jpg",
+    "rating": 2.5,
+    "likes": 0,
+    "dislikes": 1
+    },
+    {
+      "id": "3",
+      "title": "Reading Fantasy Books",
+      "category": "Books",
+
+ "imageUrl": "https://covers.openlibrary.org/b/id/15102424-L.jpg",
+      "description": "Getting lost in magical worlds and epic adventures. Books transport me to places I've never been.",
+      "author": "Jordan",
+            "images": "https://images.unsplash.com/photo-1509042239860-f550ce710b93",
+    "rating": 3.5,
+    "likes": 0,
+    "dislikes": 1
+    },
+    {
+      "id": "4",
+      "title": "test",
+      "category": "Fiction",
+"imageUrl": "https://ia801909.us.archive.org/view_archive.php?archive=/31/items/l_covers_0013/l_covers_0013_31.zip&file=0013316185-L.jpg",
+      "description": "ysysys",
+      "author": "test",
+            "images": "https://images.unsplash.com/photo-1509042239860-f550ce710b93",
+    "rating": 4,
+    "likes": 1,
+    "dislikes": 0
+    }
+  ]
+}

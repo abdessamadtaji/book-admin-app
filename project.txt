@@ -1,0 +1,180 @@
+html:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>📚 Book Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>📚 Book Admin Dashboard</h1>
+
+  <form id="addBookForm">
+    <input type="text" id="name" placeholder="Book Name" required />
+    <input type="text" id="category" placeholder="Category" required />
+    <textarea id="description" placeholder="Description" required></textarea>
+    <input type="text" id="person" placeholder="Person" required />
+    <button type="submit">Add Book</button>
+  </form>
+
+  <div id="booksList"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+js:
+
+const booksList = document.getElementById('booksList');
+const form = document.getElementById('addBookForm');
+
+function levenshtein(a, b) {
+  const an = a.length;
+  const bn = b.length;
+  if (an === 0) return bn;
+  if (bn === 0) return an;
+
+  const matrix = [];
+
+  for (let i = 0; i <= bn; i++) {
+    matrix[i] = [i];
+  }
+  for (let j = 0; j <= an; j++) {
+    matrix[0][j] = j;
+  }
+
+  for (let i = 1; i <= bn; i++) {
+    for (let j = 1; j <= an; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1,
+          matrix[i][j - 1] + 1,
+          matrix[i - 1][j] + 1
+        );
+      }
+    }
+  }
+
+  return matrix[bn][an];
+}
+
+function similarity(a, b) {
+  if (!a.length && !b.length) return 100;
+  const distance = levenshtein(a, b);
+  return ((1 - distance / Math.max(a.length, b.length)) * 100).toFixed(2);
+}
+
+function loadBooks() {
+  fetch('http://localhost:3000/books')
+    .then(res => res.json())
+    .then(books => {
+      booksList.innerHTML = '';
+      books.forEach(book => {
+        const card = document.createElement('div');
+        card.className = 'book-card';
+        card.innerHTML = `
+          <h3>${book.name}</h3>
+          <p><strong>Category:</strong> ${book.category}</p>
+          <p><strong>Description:</strong> ${book.description}</p>
+          <p><strong>Person:</strong> ${book.person}</p>
+        `;
+        booksList.appendChild(card);
+      });
+    })
+    .catch(err => console.error('Error loading books:', err));
+}
+
+loadBooks();
+
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById('name').value.trim();
+  const category = document.getElementById('category').value.trim();
+  const description = document.getElementById('description').value.trim();
+  const person = document.getElementById('person').value.trim();
+
+  if (!name || !category || !description || !person) {
+    alert('Please fill in all fields!');
+    return;
+  }
+
+  fetch('http://localhost:3000/books')
+    .then(res => res.json())
+    .then(books => {
+      for (let book of books) {
+        const nameSim = similarity(name.toLowerCase(), book.name.toLowerCase());
+        const descSim = similarity(description.toLowerCase(), book.description.toLowerCase());
+
+        console.log(`Similarity with "${book.name}": Name ${nameSim}%, Desc ${descSim}%`);
+
+        if (nameSim > 80) {
+          alert(`Book name too similar to "${book.name}" (${nameSim}%)`);
+          return;
+        }
+
+        if (descSim > 90) {
+          alert(`Book description too similar to "${book.name}" (${descSim}%)`);
+          return;
+        }
+      }
+
+      fetch('http://localhost:3000/books', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name,
+          category,
+          description,
+          person
+        })
+      })
+      .then(() => {
+        alert('Book added successfully!');
+        form.reset();
+        loadBooks();
+      })
+      .catch(err => console.error('Error adding book:', err));
+    })
+    .catch(err => console.error('Error fetching data:', err));
+});
+css:
+
+
+body {
+  font-family: Arial, sans-serif;
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 20px;
+  line-height: 1.6;
+}
+
+h1 {
+  text-align: center;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+input, textarea, button {
+  padding: 10px;
+  margin: 5px 0;
+}
+
+#booksList {
+  margin-top: 30px;
+}
+
+.book-card {
+  border: 1px solid #ccc;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+
